@@ -40,7 +40,7 @@ class LoggerInit:
         logger.setLevel(logLevel)
 
         # Define our format
-        formatter = logging.Formatter("%(levelname)-8s | %(asctime)s | %(message)s")
+        formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
 
         # Setup logging to standard out.
         std = logging.StreamHandler(sys.stdout)
@@ -51,7 +51,7 @@ class LoggerInit:
         maxFileSizeBytes = config.GetIntIfInRange(Config.LoggingSection, Config.LogFileMaxSizeMbKey, 3, 1, 5000) * 1024 * 1024
         maxFileCount = config.GetIntIfInRange(Config.LoggingSection, Config.LogFileMaxCountKey, 1, 1, 50)
         file = logging.handlers.RotatingFileHandler(
-            os.path.join(logDir, "octoapp.log"),
+            os.path.join(logDir, "octoeverywhere.log"),
             maxBytes=maxFileSizeBytes, backupCount=maxFileCount)
         file.setFormatter(formatter)
         logger.addHandler(file)

@@ -3,6 +3,8 @@ import json
 from enum import IntEnum
 from typing import Optional
 
+from octoeverywhere.telemetry import Telemetry
+
 from .Logging import Logger
 from .Paths import Paths
 
@@ -25,7 +27,7 @@ class Context:
 
     # For companions or bambu connect plugins, the primary instance is a little special.
     # It will have an instance ID of 1, but when we use the id we want to exclude the suffix.
-    # This is so the first instance will have a normal name like "octoapp-bambu" instead of "octoapp-bambu-1"
+    # This is so the first instance will have a normal name like "octoeverywhere-bambu" instead of "octoeverywhere-bambu-1"
     CompanionPrimaryInstanceId = "1"
 
     def __init__(self) -> None:
@@ -34,10 +36,10 @@ class Context:
         # Generation 1
         #
 
-        # This is the repo root of OctoApp. This is common for all instances.
+        # This is the repo root of OctoEverywhere. This is common for all instances.
         self.RepoRootFolder:str = None #pyright: ignore[reportAttributeAccessIssue] we allow these to not be optional, so logic doesn't have to check. The validation function will check before they are used.
 
-        # This is the path to the PY virtual env for OctoApp. This is common for all instances.
+        # This is the path to the PY virtual env for OctoEverywhere. This is common for all instances.
         self.VirtualEnvPath:str = None #pyright: ignore[reportAttributeAccessIssue] we allow these to not be optional, so logic doesn't have to check. The validation function will check before they are used.
 
         # This is the user name of the user who launched the install script.
@@ -122,7 +124,7 @@ class Context:
         # The path to where the local storage will be put for this instance.
         self.LocalFileStorageFolder:str = None #pyright: ignore[reportAttributeAccessIssue] we allow these to not be optional, so logic doesn't have to check. The validation function will check before they are used.
 
-        # This is the name of this OctoApp instance's service.
+        # This is the name of this OctoEverywhere instance's service.
         self.ServiceName:str = None #pyright: ignore[reportAttributeAccessIssue] we allow these to not be optional, so logic doesn't have to check. The validation function will check before they are used.
 
         # The full file path and file name of this instance's service file.
@@ -159,8 +161,8 @@ class Context:
         try:
             argObj = json.loads(argString)
             context = Context()
-            context.RepoRootFolder = argObj["OCTOAPP_REPO_DIR"]
-            context.VirtualEnvPath = argObj["OCTOAPP_ENV"]
+            context.RepoRootFolder = argObj["OE_REPO_DIR"]
+            context.VirtualEnvPath = argObj["OE_ENV"]
             context.UserName = argObj["USERNAME"]
             context.UserHomePath = argObj["USER_HOME"]
             context.CmdLineArgs = argObj["CMD_LINE_ARGS"]
@@ -171,8 +173,8 @@ class Context:
 
 
     def Validate(self, generation = 1) -> None:
-        self._ValidatePathAndExists(self.RepoRootFolder, "Required Env Var OCTOAPP_REPO_DIR was not found; make sure to run the install.sh script to begin the installation process")
-        self._ValidatePathAndExists(self.VirtualEnvPath, "Required Env Var OCTOAPP_ENV was not found; make sure to run the install.sh script to begin the installation process")
+        self._ValidatePathAndExists(self.RepoRootFolder, "Required Env Var OE_REPO_DIR was not found; make sure to run the install.sh script to begin the installation process")
+        self._ValidatePathAndExists(self.VirtualEnvPath, "Required Env Var OE_ENV was not found; make sure to run the install.sh script to begin the installation process")
         self._ValidatePathAndExists(self.UserHomePath, "Required Env Var USER_HOME was not found; make sure to run the install.sh script to begin the installation process")
         self._ValidateString(self.UserName, "Required Env Var USERNAME was not found; make sure to run the install.sh script to begin the installation process")
         # Can be an empty string, but not None.
@@ -193,7 +195,7 @@ class Context:
                 self.CompanionDataRoot = self.CompanionDataRoot.strip()
                 self.CompanionInstanceId = self.CompanionInstanceId.strip()
                 if self.OsType != OsTypes.Debian:
-                    raise Exception("The OctoApp companion can only be installed on Debian based operating systems.")
+                    raise Exception("The OctoEverywhere companion can only be installed on Debian based operating systems.")
             else:
                 self._ValidatePathAndExists(self.MoonrakerConfigFilePath, "Required config var Moonraker Config File Path was not found")
                 self._ValidateString(self.MoonrakerServiceFileName, "Required config var Moonraker Service File Name was not found")
@@ -273,6 +275,7 @@ class Context:
                 if self.MoonrakerConfigFilePath is None:
                     self.MoonrakerConfigFilePath = a
                     Logger.Debug("Moonraker config file path found as argument:"+self.MoonrakerConfigFilePath)
+                    Telemetry.Write("Installer-MoonrakerConfigPassed", 1)
                 elif self.MoonrakerServiceFileName is None:
                     self.MoonrakerServiceFileName = a
                     Logger.Debug("Moonraker service file name found as argument:"+self.MoonrakerServiceFileName)
@@ -292,7 +295,7 @@ class Context:
 
     def DetectOsType(self):
         #
-        # Note! This should closely resemble the ostypeidentifier.py class in the octoapp module AND the logic in the ./install.sh script!
+        # Note! This should closely resemble the ostypeidentifier.py class in the octoeverywhere module AND the logic in the ./install.sh script!
         #
 
         # For the k1 and k1 max, we look for the "buildroot" OS.

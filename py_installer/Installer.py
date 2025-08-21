@@ -2,9 +2,10 @@ import sys
 import traceback
 from typing import Optional
 
-from octoapp.httpsessions import HttpSessions
+from octoeverywhere.telemetry import Telemetry
+from octoeverywhere.httpsessions import HttpSessions
 
-# from .Linker import Linker
+from .Linker import Linker
 from .Logging import Logger
 from .Service import Service
 from .Context import Context, OsTypes
@@ -35,7 +36,7 @@ class Installer:
             Logger.Error(str(tb))
             Logger.Blank()
             Logger.Blank()
-            Logger.Header("Please contact our support team directly at hello@octoapp.eu so we can help you fix this issue!")
+            Logger.Header("Please contact our support team directly at support@octoeverywhere.com so we can help you fix this issue!")
             Logger.Blank()
             Logger.Blank()
 
@@ -60,6 +61,7 @@ class Installer:
 
         # Next we init the http sessions and telemetry, telemetry relies on the http sessions logic.
         HttpSessions.Init(Logger.GetPyLogger())
+        Telemetry.Init(Logger.GetPyLogger())
 
         # Parse the original CmdLineArgs
         Logger.Debug("Parsing script cmd line args.")
@@ -154,7 +156,9 @@ class Installer:
 
         # Before we start the service, check if the secrets config file already exists and if a printer id already exists.
         # This will indicate if this is a fresh install or not.
-        # context.ExistingPrinterId = Linker.GetPrinterIdFromServiceSecretsConfigFile(context)
+        context.ExistingPrinterId = Linker.GetPrinterIdFromServiceSecretsConfigFile(context)
+        if context.ExistingPrinterId is None:
+            self.ReportInstallerPhase(context, "NewPrinterId")
 
         # Final validation
         context.Validate(4)
@@ -179,11 +183,8 @@ class Installer:
         updater.EnsureCronUpdateJob(context.RepoRootFolder)
 
         # The service is ready! Now do the account linking process.
-        # linker = Linker()
-        # linker.Run(context)
-
-        # Report our progress.
-        self.ReportInstallerPhase(context, "Success")
+        linker = Linker()
+        linker.Run(context)
 
         # Report our progress.
         self.ReportInstallerPhase(context, "Success")
@@ -192,7 +193,8 @@ class Installer:
         Logger.Blank()
         Logger.Blank()
         Logger.Blank()
-        Logger.Purple("        ~~~ OctoApp For Klipper Setup Complete ~~~    ")
+        Logger.Purple("            ~~~ OctoEverywhere Setup Complete ~~~            ")
+        Logger.Warn(  "  You Can Access Your Printer Anytime From OctoEverywhere.com")
         Logger.Header("                   Welcome To Our Community                  ")
         Logger.Error( "                            <3                               ")
         Logger.Blank()
@@ -234,6 +236,7 @@ class Installer:
             installTarget = "K1"
         elif context.OsType == OsTypes.K2:
             installTarget = "K2"
+        Telemetry.Write(f"Installer-Phase-{phaseStr}", 1, {"OsType": context.OsType.value }, {"Target":installTarget})
         Logger.Debug(f"Installer Phase: {phaseStr}, OsType: {context.OsType}, Target: {installTarget}")
 
 
@@ -242,12 +245,18 @@ class Installer:
         Logger.Blank()
         Logger.Blank()
         Logger.Blank()
-        Logger.Header("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
-        Logger.Header("    OctoApp For Klipper      ")
-        Logger.Header("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+        Logger.Header("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+        Logger.Header("    OctoEverywhere For Klipper And Bambu Connect    ")
+        Logger.Header("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
         Logger.Blank()
-        Logger.Info("This installer script is used for installing the OctoApp plugin on Klipper/Moonraker/Mainsail/Fluidd setups. It is NOT used for OctoPrint setups.")
-        Logger.Info("If you want to install OctoApp for OctoPrint, use the plugin manager in OctoPrint's settings to install the plugin.")
+        Logger.Info("This installer can be used for:")
+        Logger.Info("   - OctoEverywhere for Klipper - Where Moonraker is running on this device.")
+        Logger.Info("   - OctoEverywhere for Creality - Where this device is a Creality device (Sonic Pad, K1, Ender v3, etc)")
+        Logger.Info("   - OctoEverywhere Companion - Where this plugin will connect to Moonraker running on a different device on the same LAN.")
+        Logger.Info("   - OctoEverywhere Bambu Connect - Where this plugin will connect to a Bambu Lab printer on the same LAN.")
+        Logger.Blank()
+        Logger.Warn("This installer is NOT for:")
+        Logger.Info("   - OctoPrint or OctoKlipper - If you're using OctoPrint, install OctoEverywhere directly in OctoPrint from the plugin manager.")
         Logger.Blank()
         Logger.Warn("Command line format:")
         Logger.Info("  <moonraker config file path> <moonraker service file path> -other -args")
@@ -255,19 +264,18 @@ class Installer:
         Logger.Warn("Argument details:")
         Logger.Info("  <moonraker config file path>  - optional - If supplied, the install will target this moonraker setup without asking or searching for others")
         Logger.Info("  <moonraker service name> - optional - If supplied, the install will target this moonraker service file without searching.")
-        Logger.Info("       Used when multiple moonraker instances are ran on the same device. The service name is used to find the unique moonraker identifier. OctoApp will follow the same naming convention. Typically the file name is something like `moonraker-1.service` or `moonraker-somename.service`")
-        Logger.Info("  -observer - optional flag - If passed, the plugin is setup as an observer, which is a plugin not running on the same device as moonraker. This is useful for built-in printer hardware where OctoApp can't run, like the Sonic Pad or K1.")
+        Logger.Info("       Used when multiple moonraker instances are ran on the same device. The service name is used to find the unique moonraker identifier. OctoEverywhere will follow the same naming convention. Typically the file name is something like `moonraker-1.service` or `moonraker-somename.service`")
         Logger.Blank()
         Logger.Warn("Other Optional Args:")
         Logger.Info("  -help            - Shows this message.")
-        Logger.Info("  -update          - The installer will update all OctoApp plugins on this device of any type.")
-        Logger.Info("  -companion       - Makes the setup target a OctoApp Companion plugin setup.")
-        Logger.Info("  -bambu           - Makes the setup target a OctoApp Bambu Connect plugin setup.")
-        Logger.Info("  -elegoo          - Makes the setup target a OctoApp Elegoo Connect plugin setup.")
+        Logger.Info("  -update          - The installer will update all OctoEverywhere plugins on this device of any type.")
+        Logger.Info("  -companion       - Makes the setup target a OctoEverywhere Companion plugin setup.")
+        Logger.Info("  -bambu           - Makes the setup target a OctoEverywhere Bambu Connect plugin setup.")
+        Logger.Info("  -elegoo          - Makes the setup target a OctoEverywhere Elegoo Connect plugin setup.")
         Logger.Info("  -noatuoselect    - Disables auto selecting a moonraker instance, allowing the user to always choose.")
         Logger.Info("  -debug           - Enable debug logging to the console.")
         Logger.Info("  -skipsudoactions - Skips sudo required actions. This is useful for debugging, but will make the install not fully work.")
         Logger.Blank()
-        Logger.Info("If you need help, contact our support team at hello@octoapp.eu")
+        Logger.Info("If you need help, contact our support team at support@octoeverywhere.com")
         Logger.Blank()
         Logger.Blank()

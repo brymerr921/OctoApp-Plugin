@@ -75,7 +75,7 @@ class Discovery:
         Logger.Blank()
         Logger.Blank()
         Logger.Warn("Multiple Moonraker instances found.")
-        Logger.Warn("An instance of OctoApp must be installed for every Moonraker instance, so this installer must be ran for each instance individually.")
+        Logger.Warn("An instance of OctoEverywhere must be installed for every Moonraker instance, so this installer must be ran for each instance individually.")
         Logger.Blank()
         if context.IsCrealityOs():
             Logger.Header("Sonic Pad Users - If you're only using one printer, select number 1")
@@ -96,7 +96,7 @@ class Discovery:
                 if isFirstPrint:
                     isFirstPrint = False
                 else:
-                    Logger.Warn( "If you need help, contact us! Email to: hello@octoapp.eu")
+                    Logger.Warn( "If you need help, contact us! https://octoeverywhere.com/support")
                 response = input("Enter the number from above for the Moonraker you would like to setup now: ")
                 response = response.lower().strip()
                 # Parse the input and -1 it, so it aligns with the array length.
@@ -213,7 +213,7 @@ class Discovery:
             Logger.Header("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
             Logger.Error( "                               Moonraker Not Found!                                 ")
             Logger.Warn(  "   The K1 and K1 Max don't have Moonraker or a web frontend installed by default.   ")
-            Logger.Warn(  "     Moonraker and a frontend like Fluidd or Mainsail are required for OctoApp.     ")
+            Logger.Warn(  "  Moonraker and a frontend like Fluidd or Mainsail are required for OctoEverywhere. ")
             Logger.Blank()
             Logger.Purple("        We have a step-by-step tutorial on how to install them in 30 seconds.       ")
             Logger.Purple("                         Follow this link: https://oe.ink/s/k1                      ")

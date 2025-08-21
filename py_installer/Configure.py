@@ -15,14 +15,14 @@ class Configure:
     # This is the common service prefix (or word used in the file name) we use for all of our service file names.
     # This MUST be used for all instances running on this device, both local plugins and companions.
     # This also MUST NOT CHANGE, as it's used by the Updater logic to find all of the locally running services.
-    c_ServiceCommonName = "octoapp"
+    c_ServiceCommonName = "octoeverywhere"
 
     def Run(self, context:Context) -> None:
 
         Logger.Header("Starting configuration...")
 
         # Figure the service suffix.
-        # All services start with octoapp (c_ServiceCommonName) but they have different suffixes so they don't collide if there
+        # All services start with octoeverywhere (c_ServiceCommonName) but they have different suffixes so they don't collide if there
         # are multiple instances or types install one a signal device.
         serviceSuffixStr = ""
         if context.IsCompanionBambuOrElegoo():
@@ -69,8 +69,8 @@ class Configure:
             context.ConfigFolder = Util.GetParentDirectory(context.MoonrakerConfigFilePath)
 
             # There really is no printer data folder, so make one that's unique per instance.
-            # So based on the config folder, go to the root of it, and them make the folder "octoapp_data"
-            context.RootFolder = os.path.join(Util.GetParentDirectory(context.ConfigFolder), f"octoapp_data{serviceSuffixStr}")
+            # So based on the config folder, go to the root of it, and them make the folder "octoeverywhere_data"
+            context.RootFolder = os.path.join(Util.GetParentDirectory(context.ConfigFolder), f"octoeverywhere_data{serviceSuffixStr}")
             Util.EnsureDirExists(context.RootFolder, context, True)
         else:
             # For now we assume the folder structure is the standard Klipper folder config,
@@ -108,7 +108,7 @@ class Configure:
 
         # Since the moonraker config folder is unique to the moonraker instance, we will put our storage in it.
         # This also prevents the user from messing with it accidentally.
-        context.LocalFileStorageFolder = os.path.join(context.RootFolder, "octoapp-store")
+        context.LocalFileStorageFolder = os.path.join(context.RootFolder, "octoeverywhere-store")
 
         # Ensure the storage folder exists and is owned by the correct user.
         Util.EnsureDirExists(context.LocalFileStorageFolder, context, True)
@@ -127,7 +127,7 @@ class Configure:
                 context.LogsFolder = os.path.join(Util.GetParentDirectory(context.RootFolder), f"printer_logs{serviceSuffixStr}")
                 if os.path.exists(context.LogsFolder) is False:
                     # Failed, make a folder in the printer data root.
-                    context.LogsFolder = os.path.join(context.RootFolder, "octoapp-logs")
+                    context.LogsFolder = os.path.join(context.RootFolder, "octoeverywhere-logs")
                     # Create the folder and force the permissions so our service can write to it.
                     Util.EnsureDirExists(context.LogsFolder, context, True)
 

@@ -127,7 +127,7 @@ class Frontend:
                 Logger.Info("        myprinter.local:4409")
                 Logger.Blank()
                 if firstTry is False:
-                    Logger.Info("If you're having trouble, contact us at hello2@octoapp.eu")
+                    Logger.Info("If you're having trouble, contact us at support@octoeverywhere.com")
                     Logger.Blank()
                 firstTry = False
                 response = input("Please enter the port or web address: ")

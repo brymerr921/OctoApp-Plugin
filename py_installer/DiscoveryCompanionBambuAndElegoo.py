@@ -14,9 +14,9 @@ class DiscoveryCompanionBambuAndElegoo:
     # The folders will always be in the user's home path.
     # These MUST start with a . and be LOWER CASE for the matching logic below to work correctly!
     # The primary instance (id == "1") will have no "-#" suffix on the folder or service name.
-    c_CompanionPluginDataRootFolder_Lower = ".octoapp-companion"
-    c_BambuPluginDataRootFolder_Lower = ".octoapp-bambu"
-    c_ElegooPluginDataRootFolder_Lower = ".octoapp-elegoo"
+    c_CompanionPluginDataRootFolder_Lower = ".octoeverywhere-companion"
+    c_BambuPluginDataRootFolder_Lower = ".octoeverywhere-bambu"
+    c_ElegooPluginDataRootFolder_Lower = ".octoeverywhere-elegoo"
 
 
     def Discovery(self, context:Context) -> None:
@@ -82,7 +82,7 @@ class DiscoveryCompanionBambuAndElegoo:
                     if isFirstPrint:
                         isFirstPrint = False
                     else:
-                        Logger.Warn( "If you need help, contact us! hello@octoapp.eu")
+                        Logger.Warn( "If you need help, contact us! https://octoeverywhere.com/support")
                     response = input("Enter a Plugin ID from the list above or 'n': ")
                     response = response.lower().strip()
                     # If the response is n, fall through.

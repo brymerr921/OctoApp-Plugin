@@ -1,9 +1,10 @@
+import logging
 import os
 import threading
-from typing import List, Optional
-import configparser
 
-from octoapp.logging import LoggerLike
+from typing import List, Optional
+
+import configparser
 
 # This is what we use as our important settings config.
 # This single config class is used for all of the plugin types, but not all of the values are used for each type.
@@ -12,7 +13,7 @@ from octoapp.logging import LoggerLike
 class Config:
 
     # This can't change or all past plugins will fail.
-    ConfigFileName = "octoapp.conf"
+    ConfigFileName = "octoeverywhere.conf"
 
     # We allow strings to be set as None, because then it keeps then in the config with the comment about the key.
     # We use an empty value for None, to indicate that the key is not set.
@@ -29,7 +30,8 @@ class Config:
     GeneralSection = "general"
     GeneralBedCooldownThresholdTempC = "bed_cooldown_threshold_temp_celsius"
     GeneralBedCooldownThresholdTempCDefault = 40.0
-
+    GeneralLocalWebApiPort = "local_web_api_port"
+    GeneralLocalWebApiBindIp = "local_web_api_bind_ip"
 
     #
     # Used for the local Moonraker plugin and companions.
@@ -121,7 +123,7 @@ class Config:
 
 
     def __init__(self, configDirPath:str) -> None:
-        self.Logger:LoggerLike = None #pyright: ignore[reportAttributeAccessIssue]
+        self.Logger:logging.Logger = None #pyright: ignore[reportAttributeAccessIssue]
         # Define our config path
         # Note this path and name MUST STAY THE SAME because the installer PY script looks for this file.
         self.OeConfigFilePath = Config.GetConfigFilePath(configDirPath)
@@ -140,7 +142,7 @@ class Config:
 
 
     # Allows the logger to be set when it's created.
-    def SetLogger(self, logger:LoggerLike) -> None:
+    def SetLogger(self, logger:logging.Logger) -> None:
         self.Logger = logger
 
 

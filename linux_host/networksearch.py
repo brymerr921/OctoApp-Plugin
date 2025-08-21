@@ -5,15 +5,15 @@ import json
 import random
 import string
 import socket
+import logging
 import threading
 from typing import Any, Callable, Dict, List, Optional
 
 import paho.mqtt.client as mqtt
 
-from octoapp.buffer import Buffer
-from octoapp.websocketimpl import Client
-from octoapp.interfaces import IWebSocketClient, WebSocketOpCode
-from octoapp.logging import LoggerLike
+from octoeverywhere.buffer import Buffer
+from octoeverywhere.websocketimpl import Client
+from octoeverywhere.interfaces import IWebSocketClient, WebSocketOpCode
 
 # A helper class that's the result of a network search.
 class ElegooNetworkSearchResult:
@@ -71,7 +71,7 @@ class NetworkSearch:
     # Thread count and delay can be used to control how aggressive the scan is.
     @staticmethod
     def ScanForInstances_Bambu(
-                logger:LoggerLike,
+                logger:logging.Logger,
                 accessCode:str,
                 printerSn:str,
                 portStr:Optional[str]=None,
@@ -90,7 +90,7 @@ class NetworkSearch:
     # If a mainboardMac is specified, only printers with that mainboardMac will be considered.
     @staticmethod
     def ScanForInstances_Elegoo(
-                logger:LoggerLike,
+                logger:logging.Logger,
                 mainboardMac:Optional[str]=None,
                 portStr:Optional[str]=None,
                 ipHint:Optional[str]=None,
@@ -152,7 +152,7 @@ class NetworkSearch:
     # Given the ip, accessCode, printerSn, and optionally port, this will check if the printer is connectable.
     # Returns a NetworkValidationResult with the results.
     @staticmethod
-    def ValidateConnection_Bambu(logger:LoggerLike, ipOrHostname:str, accessCode:str, printerSn:str, portStr:Optional[str]=None, timeoutSec:float=5.0) -> NetworkValidationResult:
+    def ValidateConnection_Bambu(logger:logging.Logger, ipOrHostname:str, accessCode:str, printerSn:str, portStr:Optional[str]=None, timeoutSec:float=5.0) -> NetworkValidationResult:
         client:mqtt.Client = None # pyright: ignore[reportAssignmentType]
         try:
             if portStr is None:
@@ -291,7 +291,7 @@ class NetworkSearch:
     # Given the ip and optionally a mac address, this will check if the printer is connectable.
     # Returns a NetworkValidationResult with the results.
     @staticmethod
-    def ValidateConnection_Elegoo(logger:LoggerLike, ipOrHostname:str, portStr:Optional[str]=None, timeoutSec:float=2.0) -> NetworkValidationResult:
+    def ValidateConnection_Elegoo(logger:logging.Logger, ipOrHostname:str, portStr:Optional[str]=None, timeoutSec:float=2.0) -> NetworkValidationResult:
         try:
             # Setup the connection functions.
             if portStr is None:
@@ -403,7 +403,7 @@ class NetworkSearch:
     # Returns a list of IPs that reported Success() == True
     @staticmethod
     def _ScanForInstances(
-            logger:LoggerLike,
+            logger:logging.Logger,
             testConFunction:Callable[[str], NetworkValidationResult],
             returnAfterNumberFound:int=0,
             threadCount:Optional[int]=None,
@@ -570,7 +570,7 @@ class NetworkSearch:
     # It needs to behave the same way that _ScanForInstances works.
     @staticmethod
     def _ScanForElegooOsIps(
-            logger:LoggerLike,
+            logger:logging.Logger,
             testConFunction:Callable[[str], NetworkValidationResult],
             returnAfterNumberFound:int=0,
             threadCount:Optional[int]=None,

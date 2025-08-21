@@ -1,24 +1,24 @@
 #!/bin/bash
 
 #
-# OctoApp for Klipper!
+# OctoEverywhere for Klipper, Creality, Bambu Lab, Elegoo, and other 3D Printers!
 #
 #
 # If you don't know what you're doing, start the link think below, which will help you determine which plugin to install.
-# https://github.com/crysxd/OctoApp-Plugin/wiki
+# https://octoeverywhere.com/getstarted
 #
 #
-# This script is a can be used to install the OctoApp plugin directly on any Debian based Linux system.
-# OctoApp can also set up using a Docker image, see this link for details:
-# https://github.com/crysxd/OctoApp-Plugin/wiki
+# This script is a can be used to install the OctoEverywhere plugin directly on any Debian based Linux system.
+# OctoEverywhere can also set up using a Docker image, see this link for details:
+# https://github.com/QuinnDamerell/OctoPrint-OctoEverywhere/blob/master/docker-readme.md
 #
 #
-# Use this script to install the OctoApp plugin for:
-#    OctoApp for Klipper    - The plugin is connected to Moonraker running on this device.
-#    OctoApp for Creality   - The plugin is being installed on a Creality device (Sonic Pad, K1, etc)
-#    OctoApp Companion      - The plugin will connect to Moonraker running on a different device on the same LAN
-#    OctoApp Bambu Connect  - The plugin will connect to A Bambu Lab printer running on the save LAN.
-#    OctoApp Elegoo Connect - The plugin will connect to A Elegoo printer running on the save LAN.
+# Use this script to install the OctoEverywhere plugin for:
+#    OctoEverywhere for Klipper    - The plugin is connected to Moonraker running on this device.
+#    OctoEverywhere for Creality   - The plugin is being installed on a Creality device (Sonic Pad, K1, etc)
+#    OctoEverywhere Companion      - The plugin will connect to Moonraker running on a different device on the same LAN
+#    OctoEverywhere Bambu Connect  - The plugin will connect to A Bambu Lab printer running on the save LAN.
+#    OctoEverywhere Elegoo Connect - The plugin will connect to A Elegoo printer running on the save LAN.
 #
 # For local Klipper or Creality devices, no arguments are required.
 # For a companion install, use the -companion argument.
@@ -27,7 +27,7 @@
 #
 # Simply run ./install.sh from the git repo root directory to get started!
 #
-# If you need help, feel free to contact us at hello@octoapp.eu
+# If you need help, feel free to contact us at support@octoeverywhere.com
 #
 
 
@@ -69,12 +69,6 @@ then
     HOME="/usr/share"
 fi
 
-# Also check for Sovol, venv is broken here and we need additional setup
-IS_SOVOL_OS=0
-if [[ -d /home/sovol/ ]]; then
-    IS_SOVOL_OS=1
-fi
-
 # Next, we try to detect if this OS is the K2 Plus.
 # The K2 runs an openwrt distro called Tina. We detect that by looking at the openwrt_release file.
 # But this also seems to overlap with the sonic pad, so we also check for the webrtc binary.
@@ -96,12 +90,12 @@ fi
 
 
 # Get the root path of the repo, aka, where this script is executing
-OCTOAPP_REPO_DIR=$(readlink -f $(dirname "$0"))
+OE_REPO_DIR=$(readlink -f $(dirname "$0"))
 
-# This is the root of where our py virtual env will be. Note that all OctoApp instances share this same
+# This is the root of where our py virtual env will be. Note that all OctoEverywhere instances share this same
 # virtual environment. This how the rest of the system is, where all other services, even with multiple instances, share the same
 # virtual environment. I probably wouldn't have done it like this, but we have to create this before we know what instance we are targeting, so it's fine.
-OCTOAPP_ENV="${HOME}/octoapp-env"
+OE_ENV="${HOME}/octoeverywhere-env"
 
 # Note that this is parsed by the update process to find and update required system packages on update!
 # On update THIS SCRIPT ISN'T RAN, only this line is parsed out and used to install / update system packages.
@@ -114,7 +108,7 @@ OCTOAPP_ENV="${HOME}/octoapp-env"
 # The python requirements are for the installer and plugin
 # The virtualenv is for our virtual package env we create
 # The curl requirement is for some things in this bootstrap script.
-# python3-venv is required for teh virtualenv command to fully work.
+# python3-venv is required for the virtualenv command to fully work.
 # This must stay in sync with the dockerfile package installs
 PKGLIST="python3 python3-pip virtualenv python3-venv curl"
 # For the Creality OS, we only need to install these.
@@ -174,20 +168,20 @@ ensure_creality_os_right_repo_path()
     if [[ $IS_SONIC_PAD_OS -eq 1 ]] || [[ $IS_K1_OS -eq 1 ]] || [[ $IS_K2_OS -eq 1 ]]
     then
         # Due to the K1 shell, we have to use grep rather than any bash string contains syntax.
-        if echo $OCTOAPP_REPO_DIR |grep "$HOME" - > /dev/null
+        if echo $OE_REPO_DIR |grep "$HOME" - > /dev/null
         then
             return
         else
-            log_info "Current path $OCTOAPP_REPO_DIR"
-            log_error "For the Creality devices the OctoApp repo must be cloned into $HOME/octoapp"
+            log_info "Current path $OE_REPO_DIR"
+            log_error "For the Creality devices the OctoEverywhere repo must be cloned into $HOME/octoeverywhere"
             log_important "Moving the repo and running the install again..."
             cd $HOME
             # Send errors to null, if the folder already exists this will fail.
-            git clone https://github.com/crysxd/OctoApp-Plugin octoapp 2>/dev/null || true
-            cd $HOME/octoapp
+            git clone https://github.com/QuinnDamerell/OctoPrint-OctoEverywhere octoeverywhere 2>/dev/null || true
+            cd $HOME/octoeverywhere
             # Ensure state
             git reset --hard
-            git checkout release
+            git checkout master
             git pull
             # Run the install, if it fails, still do the clean-up of this repo.
             if [[ $IS_K1_OS -eq 1 ]]
@@ -198,7 +192,7 @@ ensure_creality_os_right_repo_path()
             fi
             installExit=$?
             # Delete this folder.
-            rm -fr $OCTOAPP_REPO_DIR
+            rm -fr $OE_REPO_DIR
             # Take the user back to the new install folder.
             cd $HOME
             # Exit.
@@ -212,20 +206,20 @@ ensure_creality_os_right_repo_path()
 #
 ensure_py_venv()
 {
-    log_header "Checking Python Virtual Environment For OctoApp..."
+    log_header "Checking Python Virtual Environment For OctoEverywhere..."
     # If the service is already running, we can't recreate the virtual env so if it exists, don't try to create it.
     # Note that we check the bin folder exists in the path, since we mkdir the folder below but virtualenv might fail and leave it empty.
-    OCTOAPP_BIN_PATH="$OCTOAPP_ENV/bin"
-    if [ -d $OCTOAPP_BIN_PATH ]; then
+    OE_ENV_BIN_PATH="$OE_ENV/bin"
+    if [ -d $OE_ENV_BIN_PATH ]; then
         # This virtual env refresh fails on some devices when the service is already running, so skip it for now.
         # This only refreshes the virtual environment package anyways, so it's not super needed.
         #log_info "Virtual environment found, updating to the latest version of python."
-        #python3 -m venv --upgrade "${OCTOAPP_ENV}"
+        #python3 -m venv --upgrade "${OE_ENV}"
         return 0
     fi
 
     log_info "No virtual environment found, creating one now."
-    mkdir -p "${OCTOAPP_ENV}"
+    mkdir -p "${OE_ENV}"
     if [[ $IS_K1_OS -eq 1 ]] || [[ $IS_K2_OS -eq 1 ]]
     then
         # The K1 requires we setup the virtualenv like this.
@@ -235,14 +229,14 @@ ensure_py_venv()
         # If not, we will use the version of python built into the system for the existing Creality stuff.
         if [[ -f /opt/bin/python3 ]]
         then
-            /opt/bin/virtualenv -p /opt/bin/python3 --system-site-packages "${OCTOAPP_ENV}"
+            /opt/bin/virtualenv -p /opt/bin/python3 --system-site-packages "${OE_ENV}"
         else
-            python3 /usr/lib/python3.8/site-packages/virtualenv.py -p /usr/bin/python3 --system-site-packages "${OCTOAPP_ENV}"
+            python3 /usr/lib/python3.8/site-packages/virtualenv.py -p /usr/bin/python3 --system-site-packages "${OE_ENV}"
         fi
     else
         # Everything else can use this more modern style command.
         # We don't want to use --system-site-packages, so we don't consume whatever packages are on the system.
-        virtualenv -p /usr/bin/python3 "${OCTOAPP_ENV}"
+        virtualenv -p /usr/bin/python3 "${OE_ENV}"
     fi
 }
 
@@ -284,8 +278,8 @@ install_or_update_system_dependencies()
         else
             log_blank
             log_blank
-            log_error "This K2 is missing the required setup files for OctoApp."
-            log_important "Please visit https://github.com/crysxd/OctoApp-Plugin/wiki/Installation-on-Creality for a step-by-step Creality K2 setup guide."
+            log_error "This K2 is missing the required setup files for OctoEverywhere."
+            log_important "Please visit https://octoeverywhere.com/s/k2 for a step-by-step Creality K2 setup guide."
             log_blank
             log_blank
             exit 1
@@ -309,12 +303,11 @@ install_or_update_system_dependencies()
         # Note that since cloudflare will auto force http -> https, we use https, but ignore cert errors, that could be
         # caused by an incorrect date.
         # Note some companion systems don't have curl installed, so this will fail.
-        # KEEP WITH OCTOEVERYWHERE!
+        #log_info "Ensuring the system date and time is correct..."
         sudo date -s `curl --insecure 'https://octoeverywhere.com/api/util/date' 2>/dev/null` || true
 
         # These we require to be installed in the OS.
         # Note we need to do this before we create our virtual environment
-        log_info "Updating system resource list..."
         sudo apt update 1>/dev/null 2>/dev/null || true
         sudo apt install --yes ${PKGLIST} 2>/dev/null
 
@@ -346,44 +339,26 @@ install_or_update_python_env()
     log_info "Updating PIP if needed... (this can take a few seconds or so)"
     if [[ $IS_K1_OS -eq 1 ]]
     then
-        "${OCTOAPP_ENV}"/bin/python -m pip install --trusted-host pypi.python.org --trusted-host pypi.org --trusted-host=files.pythonhosted.org --no-cache-dir --upgrade pip
+        "${OE_ENV}"/bin/python -m pip install --trusted-host pypi.python.org --trusted-host pypi.org --trusted-host=files.pythonhosted.org --no-cache-dir --upgrade pip
     else
-        "${OCTOAPP_ENV}"/bin/python -m pip install --upgrade pip
+        "${OE_ENV}"/bin/python -m pip install --upgrade pip
     fi
 
     # Finally, ensure our plugin requirements are installed and updated.
     log_info "Installing or updating required python libs..."
     if [[ $IS_K1_OS -eq 1 ]]
     then
-        "${OCTOAPP_ENV}"/bin/pip3 install --trusted-host pypi.python.org --trusted-host pypi.org --trusted-host=files.pythonhosted.org -q -r "${OCTOAPP_REPO_DIR}"/requirements.txt
+        # The K1 needs some special flags.
+        "${OE_ENV}"/bin/pip3 install --trusted-host pypi.python.org --trusted-host pypi.org --trusted-host=files.pythonhosted.org --require-virtualenv --no-cache-dir -q -r "${OE_REPO_DIR}"/requirements.txt
     elif [[ $IS_SONIC_PAD_OS -eq 1 ]]
     then
         # The sonic pad as different requirements, so it doesn't hold back the rest of the installs.
-        "${OCTOAPP_ENV}"/bin/pip3 install --require-virtualenv --no-cache-dir -q -r "${OCTOAPP_REPO_DIR}"/requirements-sonicpad.txt
+        "${OE_ENV}"/bin/pip3 install --require-virtualenv --no-cache-dir -q -r "${OE_REPO_DIR}"/requirements-sonicpad.txt
     else
-        "${OCTOAPP_ENV}"/bin/pip3 install -q -r "${OCTOAPP_REPO_DIR}"/requirements.txt
+        # This is the default for all other systems.
+        "${OE_ENV}"/bin/pip3 install --require-virtualenv --no-cache-dir -q -r "${OE_REPO_DIR}"/requirements.txt
     fi
-    log_info "Python libs installed."
-
-    log_info "Attempting to install optional python libs..."
-        "${OCTOAPP_ENV}"/bin/pip3 install -q -r "${OCTOAPP_REPO_DIR}"/requirements_try.txt || PIP_FAILED="true"
-    if [ "$PIP_FAILED" = "true" ]
-    then 
-        log_error "Failed to install optional python libraries. Optional end-to-end encryption for Android notification is not possible. Continuing..." 
-    else
-        log_info "Python libs installed."  
-    fi;
-
-    if [[ $IS_SOVOL_OS -eq 1 ]]
-    then
-        log_info "Running additional pip install for Sovol..."
-        "${OCTOAPP_ENV}"/bin/pip install --no-cache-dir --force-reinstall requests certifi || PIP_FAILED="true"
-        if [ "$PIP_FAILED" = "true" ]; then
-            log_error "Failed to install additional python libraries for Sovol. Continuing..."
-        else
-            log_info "Additional python libs for Sovol installed."
-        fi  
-    fi
+    #log_info "Python libs installed."
 }
 
 #
@@ -408,8 +383,8 @@ check_for_octoprint()
         if curl -s "http://127.0.0.1:5000" >/dev/null ; then
             log_important "Just a second... OctoPrint was detected!"
             log_blank
-            log_important "This install script is used to install OctoApp for Mainsail, Fluidd, Moonraker, etc."
-            log_important "If you want to install OctoApp for OctoPrint, you need to use OctoPrint's Plugin Manager, found in OctoPrint's web settings UI."
+            log_important "This install script is used to install OctoEverywhere for Mainsail, Fluidd, Moonraker, etc."
+            log_important "If you want to install OctoEverywhere for OctoPrint, you need to use OctoPrint's Plugin Manager, found in OctoPrint's web settings UI."
             log_blank
             read -p       "Do you want to continue this setup for Mainsail, Fluidd, Moonraker, etc? [y/n]: " -e result
             log_blank
@@ -424,82 +399,42 @@ check_for_octoprint()
 log_blank
 log_blank
 log_blank
-echo "ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAog
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuLi4uLiAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAuJ14iOklJSUlJSUlJSTssImAnLiAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAuJyI7SUlJSTssLCIiXl4i
-Iiw6SUlJSUk6Xi4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICciSUlJOyJgJy4uLi4uLi4uLi4uLi4nYF4sSUlJO2AuICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgJyxJSUkiYC4u
-Li4uLi4uLi4uLi4uLi4uLi4uLi5gOklJSV4gICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAg
-ICAgICAgICAgICAgICAgICAgICAgICAgXklJSSInLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi5g
-OklJOycgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAu
-LElJOicuLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi5eSUlJYCAgICAgICAgICAgICAgICAg
-ICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgOklJLC4uLi4uLi4uLi4uLi4uLi4uLi4u
-Li4uLi4uLi4uLi4uLmBJSUlgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAg
-ICAgICAgICAgIklJOi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uYElJSS4gICAg
-ICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgLklJSWAuLi4uLi4uLi4u
-Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4sSUksICAgICAgICAgICAgICAgICAgICAgICAKICAg
-ICAgICAgICAgICAgICAgICAgIGBJSTsuLi4uLi4uLi4uLidgJy4uLi4uLi4uLi4nYCcuLi4uLi4u
-Li4uYElJSS4gICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICBeSUk7
-Li4uLi4uLi4uJzpJSUlJYC4uLi4uLmA7SUlJOicuLi4uLi4uLmBJSUkuICAgICAgICAgICAgICAg
-ICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgYElJSS4uLi4uLi4uLmBJSUlJSSwuLi4uLi4i
-SUlJSUlgLi4uLi4uLi5eSUk7ICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAg
-ICAgICAgIC5JSUlgLi4uLi4uLi4uYCIsLF4uLi4uLi4uLmAsLCJgLi4uLi4uLi4uO0lJXiAgICAg
-ICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgXklJOi4uLi4uLi4uLi4u
-Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uYElJSS4gICAgICAgICAgICAgICAgICAgICAgIAogICAg
-ICAgICAgICAgICAgICAgICAgIC5JSUknLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4u
-LixJSSwgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgO0lJ
-YC4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi47SUlgICAgICAgICAgICAgICAgICAg
-ICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgIDpJSV4uLi4uLi4uLi4uLi4uLi4uLi4uLi4u
-Li4uLi4uLi4uLi4uSUlJYCAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAg
-ICAgICAgICBJSUlgLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLjpJSV4gICAgICAg
-ICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICBgSUk7Li4uLi4uLi4uLi4u
-Li4uLi4uLi4uLi4uLi4uLi4uLi4uLi5eSUk7LiAgICAgICAgICAgICAgICAgICAgICAgCiAgICAg
-ICAgIGAiXi4gICAgICAgICAuO0lJXi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4u
-LjtJSV4gICAgICAgICAgYCIiLiAgICAgICAgIAogICAgICAgICAiSUlJXi4gICAgICAgLElJOi4u
-Li4nJy4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLmAnLi5gSUlJYCAgICAgICAnOklJOy4gICAg
-ICAgICAKICAgICAgICAgICc6SUlJIicuICAnOklJOicuLmA7SUknLi4uLi4uLi4uLi4uLi4uLi4u
-Li4uLi4uLjpJSSwuLmBJSUkiLiAgLmA6SUlJXiAgICAgICAgICAgCiAgICAgICAgICAgICcsSUlJ
-SUlJSUlJIi4uLl5JSUleLi4uXl4nLi4uLi4nYGBgJy4uLi4nLCwnLi4nO0lJLCcuJyxJSUlJSUlJ
-STpeLiAgICAgICAgICAgIAogICAgICAgICAgICAgLi5gXiwsLCJgLi4uJzpJSTtgLi4nO0lJIi4u
-YCxJSUlJSUk6YC4uXklJOycuLi4sSUk7YC4uJ2AiLCIiYCcuLi4gICAgICAgICAgICAKICAgICAg
-ICAgICAgIC4uLi4uLi4uLi4nIklJSSIuLi5gO0lJIi4uIklJSV4nJ147SUk6Jy4sSUk7Jy4uLmA7
-SUk6YC4uLi4uLi4uLi4uICAgICAgICAgICAgCiAgICAgICAgICAgICAuJy4uLi4uJ2AsSUlJLCcu
-Li5eSUlJXi4uLElJOy4gICAgLiJJSTtgLiJJSTtgLi4uLiJJSUk7XmAuLi4uLicnICAgICAgICAg
-ICAgIAogICAgICAgICAgICA6SUk7Oiw6SUlJSTteJy4uLicsSUk7YC4uIklJOy4gICAgICAgXklJ
-SScuXklJSSwnLi4uLmA6SUlJSUk7O0lJSWAgICAgICAgICAgICAKICAgICAgICAgICAgLmAiOjtJ
-OzoiXicuLi4uLl5JSUksJy4uIklJOy4gICAgICAgICAiSUk7Jy4nLElJSSInLi4uLidgXiwsOiws
-XicgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgLi4uLi4uLi5gIklJSTtgLi4nLElJOy4g
-ICAgICAgICAgICJJSTtgLi5gOklJSSxeJy4uLi4uLi4uICAgICAgICAgICAgICAgIAogICAgICAg
-ICAgICAgICAgYCIiIiIsLDtJSUlJLGAuLiciSUlJIi4gICAgICAgICAgICAgYElJSSwnLi4nXjpJ
-SUlJOzo6Ojo7O14gICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICJJSUlJSTs6LF5gLi4u
-YCxJSUksLiAgICAgICAgICAgICAgICAuIklJSSxgLi4uJ2BeIiw6Ojo6LCInICAgICAgICAgICAg
-ICAgCiAgICAgICAgICAgICAgICAgICAgLi4uLi4uLi4nO0lJO14uICAgICAgICAgICAgICAgICAg
-ICAuIklJSUknLi4uICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICdgJyAgICAgICAgICAgICAgICAgICAgICAgICAgJ2BgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
-ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCg==
-" | base64 -d 2> /dev/null || true 
+cat << EOF
+                         ==============
+                     ======================
+                   ==========================
+                 ==============================
+               ==================================
+              ======================+#%@@@@*======
+             ====================+%@@@@@@@@========
+            ===================*@@@%%@@@@@%=========
+            =================*@@@@====%@@@==========
+            ===========*@@@@@@@@@@====@@@===========
+            =========@@@@@@@@@@@@@@@@@@%============
+            ============@@@@@@@@@@@@@@+=============
+            ============+@@@@@@@@@@@*===============
+            ===========%%=#@@@@@@@@@================
+            =========+@@@@#=%@@@@@@@================
+             ========%@@@@@%===%@@@===============-
+              =======@@@@%+=====@@+=============-=
+               =================+============-==-
+                 =======================-=-=-=-
+                   =================-=-=-=---
+                     =========-=-=-=-------
+                         -==-==-=------
+EOF
 log_blank
-log_header "                                   OctoApp For Klipper "
-log_header "                            Based on the OctoEverywhere Plugin"
+log_header    "  OctoEverywhere For Klipper, Creality, Elegoo, And Bambu Lab Printers"
+log_blue      "   The 3D Printing Communities #1 Remote Access And AI Cloud Service"
+log_blank
+log_blank
+log_important "OctoEverywhere empowers the worldwide maker community with..."
+log_info      "  - Free & Unlimited Mainsail, Fluidd, Elegoo, Creality, And Bambu Lab Printers Remote Access"
+log_info      "  - Free & Unlimited Next-Gen AI Print Failure Detection"
+log_info      "  - Free Full Frame Rate & Full Resolution Webcam Streaming"
+log_info      "  - 5 Star Rated iOS & Android Apps"
+log_info      "  - Real-Time Print Notifications"
+log_info      "  - And So Much More"
 log_blank
 log_blank
 
@@ -511,10 +446,6 @@ fi
 if [[ $IS_K1_OS -eq 1 ]]
 then
     echo "Running in K1 and K1 Max OS mode"
-fi
-if [[ $IS_SOVOL_OS -eq 1 ]]
-then
-    echo "Running in Sovol mode"
 fi
 if [[ $IS_K2_OS -eq 1 ]]
 then
@@ -530,7 +461,7 @@ ensure_creality_os_right_repo_path
 install_or_update_system_dependencies
 
 # Check that OctoPrint isn't found. If it is, we want to check with the user to make sure they are
-# not trying to setup OctoApp for OctoPrint.
+# not trying to setup OE for OctoPrint.
 check_for_octoprint $*
 
 # Now make sure the virtual env exists, is updated, and all of our currently required PY packages are updated.
@@ -542,17 +473,17 @@ install_or_update_python_env
 USERNAME=${USER}
 USER_HOME=${HOME}
 CMD_LINE_ARGS=${@}
-PY_LAUNCH_JSON="{\"OCTOAPP_REPO_DIR\":\"${OCTOAPP_REPO_DIR}\",\"OCTOAPP_ENV\":\"${OCTOAPP_ENV}\",\"USERNAME\":\"${USERNAME}\",\"USER_HOME\":\"${USER_HOME}\",\"CMD_LINE_ARGS\":\"${CMD_LINE_ARGS}\"}"
-log_info "Bootstrap done. Starting python installer..."
+PY_LAUNCH_JSON="{\"OE_REPO_DIR\":\"${OE_REPO_DIR}\",\"OE_ENV\":\"${OE_ENV}\",\"USERNAME\":\"${USERNAME}\",\"USER_HOME\":\"${USER_HOME}\",\"CMD_LINE_ARGS\":\"${CMD_LINE_ARGS}\"}"
+#log_info "Bootstrap done. Starting python installer..."
 
 # Now launch into our py setup script, that does everything else required.
 # Since we use a module for file includes, we need to set the path to the root of the module
 # so python will find it.
-export PYTHONPATH="${OCTOAPP_REPO_DIR}"
+export PYTHONPATH="${OE_REPO_DIR}"
 
 # We can't use pushd on Creality OS, so do this.
 CURRENT_DIR=${pwd}
-cd ${OCTOAPP_REPO_DIR} > /dev/null
+cd ${OE_REPO_DIR} > /dev/null
 
 # Disable the PY cache files (-B), since they will be written as sudo, since that's what we launch the PY
 # installer as. The PY installer must be sudo to write the service files, but we don't want the
@@ -560,9 +491,9 @@ cd ${OCTOAPP_REPO_DIR} > /dev/null
 if [[ $IS_SONIC_PAD_OS -eq 1 ]] || [[ $IS_K1_OS -eq 1 ]] || [[ $IS_K2_OS -eq 1 ]]
 then
     # Creality OS only has a root user and we can't use sudo.
-    ${OCTOAPP_ENV}/bin/python3 -B -m py_installer ${PY_LAUNCH_JSON}
+    ${OE_ENV}/bin/python3 -B -m py_installer ${PY_LAUNCH_JSON}
 else
-    sudo ${OCTOAPP_ENV}/bin/python3 -B -m py_installer ${PY_LAUNCH_JSON}
+    sudo ${OE_ENV}/bin/python3 -B -m py_installer ${PY_LAUNCH_JSON}
 fi
 
 cd ${CURRENT_DIR} > /dev/null

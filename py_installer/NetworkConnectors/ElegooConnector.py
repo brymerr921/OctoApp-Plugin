@@ -74,7 +74,7 @@ class ElegooConnector:
         Logger.Blank()
         Logger.Warn(f"We found an Elegoo printer on your network at {ip}, but we couldn't connect to it because there are too many existing connections.")
         Logger.Info("Elegoo printers have a maximum number of connections that can be made to the printer at once.")
-        Logger.Info("Before you can complete the OctoApp setup, we need to allow the installer to connect.")
+        Logger.Info("Before you can complete the OctoEverywhere setup, we need to allow the installer to connect.")
         Logger.Blank()
         Logger.Info("To close existing connections, try:")
         Logger.Info("   - Ensure you don't have the printer control webpage open in any open web browser.")
@@ -90,7 +90,7 @@ class ElegooConnector:
             Logger.Error("The Elegoo Connect installer must connect to your printer to complete the secure connection.")
             Logger.Warn("If you want to exit the setup and continue later, hold the control and press C.")
             Logger.Blank()
-            Logger.Info("If need help, contact our support team hello@octoapp.eu or join our Discord for help!")
+            Logger.Info("If need help, contact our support team support@octoeverywhere.com or join our Discord for help!")
             Logger.Blank()
 
 
@@ -189,7 +189,7 @@ class ElegooConnector:
                 Logger.Info("The IP address format is numerical, typically in the format xxx.xxx.xxx.xxx, such as 192.168.1.15 or 10.0.0.122")
                 Logger.Blank()
                 Logger.Info("If you need help finding your printer's IP address, we have an in-depth guide with images:")
-                Logger.Info("https://github.com/crysxd/OctoApp-Plugin/wiki/")
+                Logger.Info("https://octoeverywhere.com/s/elegoo-ip")
                 Logger.Blank()
                 ip = input("Enter your printer's IP Address: ")
                 ip = ip.strip()

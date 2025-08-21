@@ -3,25 +3,27 @@
 cd ..
 
 echo ""
-echo "Running pylint on the OctoApp Module..."
-pylint --disable=import-error ./octoapp/
+echo "Running pylint on the OctoEverywhere Module..."
+pylint ./octoeverywhere/
 echo "Running pylint on the OctoPrint Module..."
-pylint --disable=import-error ./octoprint_octoapp/
+pylint ./octoprint_octoeverywhere/
 echo "Running pylint on the Moonraker Module..."
-pylint --disable=import-error ./moonraker_octoapp/
-# echo "Running pylint on the Elegoo Module..."
-# pylint ./elegoo_octoapp/
+pylint ./moonraker_octoeverywhere/
+echo "Running pylint on the Elegoo Module..."
+pylint ./elegoo_octoeverywhere/
 echo "Running pylint on the Bambu Module..."
-pylint --disable=import-error ./bambu_octoapp/
+pylint ./bambu_octoeverywhere/
 echo "Running pylint on the Linux Host Module..."
-pylint --disable=import-error ./linux_host/
+pylint ./linux_host/
 echo "Running pylint on the Installer Module..."
-pylint --disable=import-error ./py_installer/
+pylint ./py_installer/
+echo "Running pylint on the Docker Module..."
+pylint ./docker_octoeverywhere/
 
-# echo "Running pyright..."
-# pyright
+echo "Running pyright..."
+pyright
 
-# echo "Running ruff..."
-# ruff check
+echo "Running ruff..."
+ruff check
 
 cd developer

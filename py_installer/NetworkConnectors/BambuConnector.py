@@ -59,9 +59,9 @@ class BambuConnector:
             Logger.Header("     Bambu Lab Printer Setup")
             Logger.Header("##################################")
             Logger.Blank()
-            Logger.Info("OctoApp Bambu Connect needs to connect to your Bambu Lab printer to provide notifications.")
+            Logger.Info("OctoEverywhere Bambu Connect needs to connect to your Bambu Lab printer to provide remote access.")
             Logger.Info("Bambu Connect needs your printer's Access Code and Serial Number to connect to your printer.")
-            Logger.Info("If you have any trouble, we are happy to help! Contact us at hello@octoapp.eu")
+            Logger.Info("If you have any trouble, we are happy to help! Contact us at support@octoeverywhere.com")
 
             # Try to get an an existing access code or SN, so the user doesn't have to re-enter them if they are already there.
             oldConfigAccessCode, oldConfigPrinterSn = ConfigHelper.TryToGetBambuData(context)
@@ -75,7 +75,7 @@ class BambuConnector:
                 Logger.Info("The Access Code can be found using the screen on your printer, in the Network settings.")
                 Logger.Blank()
                 Logger.Warn("Follow this link for a step-by-step guide to find the Access Code for your printer:")
-                Logger.Warn("https://github.com/crysxd/OctoApp-Plugin/wiki/Installation-for-BambuLab")
+                Logger.Warn("https://octoeverywhere.com/s/access-code")
                 Logger.Blank()
                 Logger.Info("The access code is case sensitive - make sure to enter it exactly as shown on your printer.")
                 Logger.Blank()
@@ -127,7 +127,7 @@ class BambuConnector:
                 Logger.Info("Your Serial Number and Access Code are only stored on this device and will not be uploaded.")
                 Logger.Blank()
                 Logger.Warn("Follow this link for a step-by-step guide to find the Serial Number for your printer:")
-                Logger.Warn("https://github.com/crysxd/OctoApp-Plugin/wiki/Installation-for-BambuLab")
+                Logger.Warn("https://octoeverywhere.com/s/bambu-sn")
                 Logger.Blank()
 
                 # If there is already an sn, ask if the user wants to use it.
@@ -204,7 +204,7 @@ class BambuConnector:
                 Logger.Info("Your Bambu printer's IP address can be found using the screen on your printer, in the Networking settings.")
                 Logger.Blank()
                 Logger.Warn("Follow this link for a step-by-step guide to find the IP address of your printer:")
-                Logger.Warn("https://github.com/crysxd/OctoApp-Plugin/wiki/Installation-for-BambuLabInstallation-on-BambuLab")
+                Logger.Warn("https://octoeverywhere.com/s/bambu-ip")
                 Logger.Blank()
                 ip = input("Enter your printer's IP Address: ")
                 ip = ip.strip()
@@ -283,6 +283,6 @@ class BambuConnector:
         Logger.Blank()
         Logger.Warn("Don't worry, you just need to flip a switch in the settings on your printer.")
         Logger.Warn("Follow this link for a step-by-step guide:")
-        Logger.Warn("https://github.com/crysxd/OctoApp-Plugin/wiki/Installation-for-BambuLab")
+        Logger.Warn("https://octoeverywhere.com/s/liveview")
         Logger.Blank()
         Util.AskYesOrNoQuestion("Did you enable 'LAN Mode Liveview'?")

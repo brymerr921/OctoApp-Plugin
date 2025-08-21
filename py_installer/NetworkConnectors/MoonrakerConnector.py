@@ -4,9 +4,9 @@ import threading
 import ipaddress
 from typing import Any, Optional, Tuple, List
 
-from octoapp.websocketimpl import Client
-from octoapp.interfaces import IWebSocketClient, WebSocketOpCode
-from octoapp.buffer import Buffer
+from octoeverywhere.websocketimpl import Client
+from octoeverywhere.interfaces import IWebSocketClient, WebSocketOpCode
+from octoeverywhere.buffer import Buffer
 
 from py_installer.Util import Util
 from py_installer.Logging import Logger
@@ -81,8 +81,8 @@ class MoonrakerConnector:
         Logger.Header("     Klipper Companion Setup")
         Logger.Header("##################################")
         Logger.Blank()
-        Logger.Info("For OctoApp Companion to work, it needs to know how to connect to the Klipper device on your network.")
-        Logger.Info("If you have any trouble, we are happy to help! Contact us at hello@octoapp.eu")
+        Logger.Info("For OctoEverywhere Companion to work, it needs to know how to connect to the Klipper device on your network.")
+        Logger.Info("If you have any trouble, we are happy to help! Contact us at support@octoeverywhere.com")
         Logger.Blank()
         Logger.Info("Searching for local Klipper printers... please wait... (about 5 seconds)")
         scanResults = self._ScanForMoonrakerInstances()
@@ -214,10 +214,10 @@ class MoonrakerConnector:
             # This is required to check if the server needs auth or not.
             # If it needs auth and we don't provide it, it will return an unauthorized failure.
             params = {
-                "client_name": "OctoApp",
+                "client_name": "OctoEverywhere",
                 "version": "4.0.0",
                 "type": "agent", # We must be the agent type so that we can send agent-event, aka send messages to the UI.
-                "url": "https://octoapp.eu",
+                "url": "https://octoeverywhere.com",
             }
             if apiKey is not None:
                 Logger.Debug(f"Test [{url}] - WS Requesting identify with apiKey")

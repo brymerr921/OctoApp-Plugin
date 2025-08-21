@@ -1,6 +1,11 @@
+import sys
 import time
+import subprocess
 import threading
+import multiprocessing
 from typing import Optional
+
+from octoeverywhere.compression import Compression
 
 from .Util import Util
 from .Logging import Logger
@@ -69,8 +74,44 @@ class OptionalDepsInstaller:
 
     @staticmethod
     def _InstallThreadWorker(context:Context) -> None:
+        # Try to install zstandard, this is optional but recommended.
+        OptionalDepsInstaller._InstallZStandard(context)
+
         # Try to install ffmpeg, this is required for RTSP streaming.
         OptionalDepsInstaller._DoFfmpegInstall(context)
+
+
+    @staticmethod
+    def _InstallZStandard(context:Context) -> None:
+        try:
+            # We don't even try installing on K1, K2 or SonicPad, we know it fail.
+            if context.IsCrealityOs():
+                return
+
+            # We don't try install zstandard on systems with 2 cores or less, since it's too much work and the OS most of the time
+            # Can't support zstandard because there's no pre-made binary, it can't be built, and the install process will take too long.
+            if multiprocessing.cpu_count() < Compression.ZStandardMinCoreCountForInstall:
+                return
+
+            # Try to install the system package, if possible. This might bring in a binary.
+            # If this fails, the PY package might be able to still bring in a pre-built binary.
+            Logger.Debug("Installing zstandard, this might take a moment...")
+            OptionalDepsInstaller._ThreadStatus = "Installing zstandard system libs..."
+            startSec = time.time()
+            (returnCode, stdOut, stdError) = Util.RunShellCommand("sudo apt-get install zstd -y", False)
+            Logger.Debug(f"Zstandard apt install result. Code: {returnCode}, StdOut: {stdOut}, StdErr: {stdError}")
+
+            # Now try to install the PY package.
+            # NOTE: Use the same logic as we do in the Compression class.
+            # Only allow blocking up to 20 seconds, so we don't hang the installer too long.
+            OptionalDepsInstaller._ThreadStatus = "Installing zstandard python libs..."
+            result = subprocess.run([sys.executable, '-m', 'pip', 'install', Compression.ZStandardPipPackageString], timeout=30.0, check=False, capture_output=True)
+            Logger.Debug(f"Zstandard PIP install result. Code: {result.returncode}, StdOut: {result.stdout}, StdErr: {result.stderr}, Time: {time.time()-startSec}")
+            OptionalDepsInstaller._ZstandardInstallStatus = True
+            OptionalDepsInstaller._ThreadStatus = "Zstandard install complete"
+
+        except Exception as e:
+            Logger.Debug(f"Error installing zstandard. {str(e)}")
 
 
     @staticmethod

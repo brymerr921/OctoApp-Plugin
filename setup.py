@@ -3,39 +3,47 @@
 
 #
 # This is not an installer script!
-# If you're trying to install OctoApp for Klipper, you want to use the ./install.sh script!
+# If you're trying to install OctoEverywhere for Klipper or Bambu Connect, you want to use the ./install.sh script!
 #
 # This PY script is required for the OctoPrint plugin install process.
 #
-# If you need help, feel free to contact us at hello@octoapp.eu
+# If you need help, feel free to contact us at support@octoeverywhere.com
 #
 
+
+
+
+
+
+
+from setuptools import setup
+
 # The plugin's identifier, has to be unique
-plugin_identifier = "octoapp"
+plugin_identifier = "octoeverywhere"
 
 # The plugin's python package, should be "octoprint_<plugin identifier>", has to be unique
-plugin_package = "octoprint_octoapp"
+plugin_package = "octoprint_octoeverywhere"
 
 # The plugin's human readable name. Can be overwritten within OctoPrint's internal data via __plugin_name__ in the
 # plugin module
-plugin_name = "OctoApp"
+plugin_name = "OctoEverywhere"
 
 # The plugin's version. Can be overwritten within OctoPrint's internal data via __plugin_version__ in the plugin module
-# Note that this is also parsed by the moonraker module to pull the version, so the string and format must remain the same!
-plugin_version = "3.0.1"
+# Note that this single version string is used by all of the plugins in OctoEverywhere!
+plugin_version = "4.3.13"
 
 # The plugin's description. Can be overwritten within OctoPrint's internal data via __plugin_description__ in the plugin
 # module
-plugin_description = """The Companion Plugin for OctoApp"""
+plugin_description = """Access OctoPrint remotely over the internet anywhere! Including full webcam streaming. Free. Simple. Secure."""
 
 # The plugin's author. Can be overwritten within OctoPrint's internal data via __plugin_author__ in the plugin module
-plugin_author = "Christian Würthner"
+plugin_author = "Quinn Damerell"
 
 # The plugin's author's mail address.
-plugin_author_email = "hello@octoapp.eu"
+plugin_author_email = "quinnd@outlook.com"
 
 # The plugin's homepage URL. Can be overwritten within OctoPrint's internal data via __plugin_url__ in the plugin module
-plugin_url = "https://github.com/crysxd/OctoApp-Plugin/"
+plugin_url = "http://www.OctoEverywhere.com"
 
 # The plugin's license. Can be overwritten within OctoPrint's internal data via __plugin_license__ in the plugin module
 plugin_license = "AGPLv3"
@@ -55,6 +63,10 @@ plugin_license = "AGPLv3"
 # urllib3
 #   There is a bug with parsing headers in versions older than 1.26.? (https://github.com/diyan/pywinrm/issues/269). At least 1.26.6 fixes it, ubt we decide to just stick with a newer version.
 #   The sonic pad can't support anything newer than 2.0.0, so we need to stay below that. But we moved the sonic pad to it's own requirements file, so we can go higher.
+# zstandard
+#   zstandard gives us great compression that's super fast, but it requires a native lib to installed. The PY package will come with a lib and or try to build it, but we can also install it via apt-get.
+#   For the complexity, we can't list it as a required install, since it won't work on some platforms. So instead we will try to install it during runtime, and then it will be used after the following restart.
+#   The package version is defined in octoeverywhere.compression.ZStandardPipPackageString
 #
 # Other lib version notes:
 #   pillow - We don't require a version of pillow because we don't want to mess with other plugins and we use basic, long lived APIs.\
@@ -70,7 +82,6 @@ plugin_requires = [
     "octoflatbuffers==24.3.27",
     "pillow",
     "certifi>=2025.1.31",
-	"pycryptodome>=3.15.0",
     "rsa>=4.9",
     "dnspython>=2.3.0",
     "httpx>=0.24.1",
@@ -90,8 +101,8 @@ plugin_requires = [
 plugin_additional_data = []
 
 # Any additional python packages you need to install with your plugin that are not contained in <plugin_package>.*
-# For OctoApp, we need to include or common packages shared between hosts, so OctoPrint copies them into the package folder as well.
-plugin_additional_packages = [ "octoapp", "octoapp.Proto" ]
+# For OctoEverywhere, we need to include or common packages shared between hosts, so OctoPrint copies them into the package folder as well.
+plugin_additional_packages = [ "octoeverywhere", "octoeverywhere.Proto", "octoeverywhere.WebStream", "octoeverywhere.Webcam", "octoeverywhere.Notifications" ]
 
 # Any python packages within <plugin_package>.* you do NOT want to install with your plugin
 plugin_ignored_packages = []
@@ -107,8 +118,6 @@ plugin_ignored_packages = []
 additional_setup_parameters = {}
 
 ########################################################################################################################
-
-from setuptools import setup
 
 try:
     import octoprint_setuptools
@@ -135,7 +144,7 @@ setup_parameters = octoprint_setuptools.create_plugin_setup_parameters( #pyright
 )
 
 if len(additional_setup_parameters):
-	from octoprint.util import dict_merge
-	setup_parameters = dict_merge(setup_parameters, additional_setup_parameters)
+    from octoprint.util import dict_merge
+    setup_parameters = dict_merge(setup_parameters, additional_setup_parameters)
 
 setup(**setup_parameters)

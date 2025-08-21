@@ -1,9 +1,10 @@
 import os
 import threading
-from typing import Optional
-import configparser
+import logging
 
-from octoapp.logging import LoggerLike
+import configparser
+from typing import Optional
+
 from .config import Config
 
 # This class is very similar to the config class, but since the klipper config files are often backup in public places, the secrets are stored else where.
@@ -25,11 +26,11 @@ class Secrets:
     ]
 
 
-    def __init__(self, logger: LoggerLike, octoAppStoragePath:str, moonrakerConfig:Optional[Config]=None) -> None:
+    def __init__(self, logger:logging.Logger, octoeverywhereStoragePath:str, moonrakerConfig:Optional[Config]=None) -> None:
         self.Logger = logger
 
         # Note this path and name MUST STAY THE SAME because the installer PY script looks for this file.
-        self.SecretFilePath = os.path.join(octoAppStoragePath, "octoapp.secrets")
+        self.SecretFilePath = os.path.join(octoeverywhereStoragePath, "octoeverywhere.secrets")
 
         # A lock to keep file access super safe
         self.ConfigLock = threading.Lock()
@@ -78,9 +79,9 @@ class Secrets:
         if configPrinterId is not None:
             currentPrinterId = self.GetPrinterId()
             if currentPrinterId is not None:
-                self.Logger.error("Secrets", f"!! A printer ID was found in the config file but there's already one set in the secrets file? config:{configPrinterId}, secrets:{currentPrinterId}")
+                self.Logger.error(f"!! A printer ID was found in the config file but there's already one set in the secrets file? config:{configPrinterId}, secrets:{currentPrinterId}")
             else:
-                self.Logger.info("Secrets", "Old printer id found in config file, moving to the secrets file.")
+                self.Logger.info("Old printer id found in config file, moving to the secrets file.")
                 # Save into our file first, this will throw if there's a problem
                 self.SetPrinterId(configPrinterId)
                 # Setting the value to None will delete the key.
@@ -88,9 +89,9 @@ class Secrets:
         if configPrivateKey is not None:
             currentPrivateKey = self.GetPrivateKey()
             if currentPrivateKey is not None:
-                self.Logger.error("Secrets", "!! A private key was found in the config file but there's already one set in the secrets file?")
+                self.Logger.error("!! A private key was found in the config file but there's already one set in the secrets file?")
             else:
-                self.Logger.info("Secrets", "Old private key found in config file, moving to the secrets file.")
+                self.Logger.info("Old private key found in config file, moving to the secrets file.")
                 # Save into our file first, this will throw if there's a problem
                 self.SetPrivateKey(configPrivateKey)
                 # Setting the value to None will delete the key.

@@ -12,7 +12,7 @@ from .Context import OsTypes
 class Service:
 
     def Install(self, context:Context) -> None:
-        Logger.Header("Setting Up OctoApp's System Service...")
+        Logger.Header("Setting Up OctoEverywhere's System Service...")
 
         # We always re-write the service file, to make sure it's current.
         if os.path.exists(context.ServiceFilePath):
@@ -45,11 +45,11 @@ class Service:
         argsJsonBase64 = base64.urlsafe_b64encode(bytes(argsJson, "utf-8")).decode("utf-8")
 
         # Get the correct module host for the service to run, based on the install type.
-        moduleNameToRun = "moonraker_octoapp"
+        moduleNameToRun = "moonraker_octoeverywhere"
         if context.IsBambuSetup:
-            moduleNameToRun = "bambu_octoapp"
+            moduleNameToRun = "bambu_octoeverywhere"
         elif context.IsElegooSetup:
-            moduleNameToRun = "elegoo_octoapp"
+            moduleNameToRun = "elegoo_octoeverywhere"
 
         # Base on the OS type, install the service differently
         if context.OsType == OsTypes.Debian:
@@ -73,14 +73,9 @@ class Service:
             serviceName = "Elegoo Printers"
             optionalAfter = ""
         s = f'''\
-    # OctoApp For Moonraker Service
+    # OctoEverywhere For {serviceName}
     [Unit]
-    Description=OctoApp For Moonraker
-    # Start after network and moonraker has started.
-    After=network-online.target moonraker.service
-    # OctoApp For {serviceName}
-    [Unit]
-    Description=OctoApp For {serviceName}
+    Description=OctoEverywhere For {serviceName}
     # Start after network.
     After=network-online.target {optionalAfter}
 
@@ -170,11 +165,11 @@ start_service() {{
         # But, to launch our service, we have to use the py module run, which requires a environment var to be
         # set for PYTHONPATH. The command can't set the env, so we write this script to our store, where we then run
         # the service from.
-        runScriptFilePath = os.path.join(context.LocalFileStorageFolder, "run-octoapp-service.sh")
+        runScriptFilePath = os.path.join(context.LocalFileStorageFolder, "run-octoeverywhere-service.sh")
         runScriptContents = f'''\
 #!/bin/sh
 #
-# Runs OctoApp service on the K1 and K1 max.
+# Runs OctoEverywhere service on the K1 and K1 max.
 # The start-stop-daemon can't handle setting env vars, but the python module run command needs PYTHONPATH to be set
 # to find the module correctly. Thus we point the service to this script, which sets the env and runs py.
 #
@@ -187,10 +182,10 @@ exit $?
         serviceFileContents = '''\
 #!/bin/sh
 #
-# Starts OctoApp service.
+# Starts OctoEverywhere service.
 #
 
-PID_FILE=/var/run/octoapp.pid
+PID_FILE=/var/run/octoeverywhere.pid
 
 start() {
         HOME=/root start-stop-daemon -S -q -b -m -p $PID_FILE --exec '''+runScriptFilePath+'''
@@ -261,7 +256,7 @@ exit $?
         # Using this start-stop-daemon system, if we issue too many start, stop, restarts in quickly, the PID file gets out of
         # sync and multiple process can spawn. That's bad because the websockets will disconnect each other.
         # So we will run this run command to ensure that all of the process are dead, before we start a new one.
-        Util.RunShellCommand("ps -ef | grep 'moonraker_octoapp' | grep -v grep | awk '{print $1}' | xargs -r kill -9", throwOnBadReturnCode)
+        Util.RunShellCommand("ps -ef | grep 'moonraker_octoeverywhere' | grep -v grep | awk '{print $1}' | xargs -r kill -9", throwOnBadReturnCode)
         Util.RunShellCommand(f"{serviceFilePath} start", throwOnBadReturnCode)
 
 
